@@ -57,19 +57,64 @@
     <div class="divider-heart">──── ♡ ────</div>
   </section>
 
-  <section class="gallery section-pad" id="gallery">
-    <div class="section-heading">
-      <div><p class="eyebrow">OUR LITTLE MOMENTS</p><h2>شوية من <em>ذكرياتك</em></h2></div>
-      <span class="gallery-count">04 / ♡</span>
+ 
+<section class="gallery section-pad" id="gallery">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">OUR LITTLE MOMENTS</p>
+      <h2>شوية من <em>ذكرياتك</em></h2>
     </div>
-    <div class="photo-grid">
-      <figure class="photo photo-tall"><img src="photos/memory-4.jpg" alt="صورة من ذكريات ندى"><figcaption>أجمل ضحكة ❤️</figcaption></figure>
-      <figure class="photo"><img src="photos/memory-1.jpg" alt="ذكرى جميلة"><figcaption>تفاصيل بحبها</figcaption></figure>
-      <figure class="photo"><img src="photos/memory-2.jpg" alt="وقت لطيف"><figcaption>لحظات حلوة</figcaption></figure>
-      <figure class="photo photo-wide"><img src="photos/memory-3.jpg" alt="ذكرى خاصة"><figcaption>وكل صورة ليها حكاية</figcaption></figure>
+    <span class="gallery-count">04 / ♡</span>
+  </div>
+
+  <div class="photo-gallery">
+
+    <figure class="gallery-card card-one">
+      <img src="photos/memory-4.jpg" alt="صورة من ذكريات ندى">
+      <figcaption>أجمل ضحكة ❤️</figcaption>
+    </figure>
+
+    <figure class="gallery-card card-two">
+      <img src="photos/memory-1.jpg" alt="ذكرى جميلة">
+      <figcaption>تفاصيل بحبها ❤️</figcaption>
+    </figure>
+
+    <figure class="gallery-card card-three">
+      <img src="photos/memory-2.jpg" alt="وقت لطيف">
+      <figcaption>لحظات حلوة ✨</figcaption>
+    </figure>
+
+    <figure class="gallery-card card-four">
+      <img src="photos/memory-3.jpg" alt="ذكرى خاصة">
+      <figcaption>وكل صورة ليها حكاية ❤️</figcaption>
+    </figure>
+
+  </div>
+
+  <div class="gallery-controls">
+    <button class="gallery-btn" id="galleryPrev" aria-label="الصورة السابقة">❮</button>
+    <div class="gallery-dots" id="galleryDots">
+      <span class="active"></span>
+      <span></span>
+      <span></span>
+      <span></span>
     </div>
-    <p class="gallery-foot">ودي مجرد بداية… لسه في ذكريات كتير مستنيانا ✨</p>
-  </section>
+    <button class="gallery-btn" id="galleryNext" aria-label="الصورة التالية">❯</button>
+  </div>
+
+  <p class="gallery-foot">
+    ودي مجرد بداية… لسه في ذكريات كتير مستنيانا ✨
+  </p>
+</section>
+
+<!-- تكبير الصورة -->
+<div class="gallery-lightbox" id="galleryLightbox">
+  <button class="lightbox-close" id="lightboxClose">×</button>
+  <button class="lightbox-arrow" id="lightboxPrev">❮</button>
+  <img id="lightboxImage" src="" alt="صورة مكبرة">
+  <button class="lightbox-arrow" id="lightboxNext">❯</button>
+  <p id="lightboxCaption"></p>
+</div>
 
   <section class="letter section-pad" id="letter">
     <div class="letter-card">
@@ -109,6 +154,106 @@ const dock = document.getElementById("musicDock");
 const player = document.getElementById("youtubePlayer");
 let playing = false;
 
+const gallery = document.querySelector(".photo-gallery");
+const cards = [...document.querySelectorAll(".gallery-card")];
+const dots = [...document.querySelectorAll("#galleryDots span")];
+
+let currentPhoto = 0;
+
+function showPhoto(index) {
+  currentPhoto = (index + cards.length) % cards.length;
+
+  cards[currentPhoto].scrollIntoView({
+    behavior: "smooth",
+    block: "nearest",
+    inline: "center"
+  });
+
+  dots.forEach((dot, i) => {
+    dot.classList.toggle("active", i === currentPhoto);
+  });
+}
+
+document.getElementById("galleryNext").onclick = () =>
+  showPhoto(currentPhoto + 1);
+
+document.getElementById("galleryPrev").onclick = () =>
+  showPhoto(currentPhoto - 1);
+
+// Update dots when swiping
+gallery.addEventListener("scroll", () => {
+  let center = gallery.scrollLeft + gallery.clientWidth / 2;
+
+  let closest = cards.reduce((best, card, i) => {
+    let cardCenter = card.offsetLeft + card.offsetWidth / 2;
+    let bestCenter = cards[best].offsetLeft + cards[best].offsetWidth / 2;
+
+    return Math.abs(cardCenter - center) <
+      Math.abs(bestCenter - center) ? i : best;
+  }, 0);
+
+  currentPhoto = closest;
+
+  dots.forEach((dot, i) =>
+    dot.classList.toggle("active", i === closest)
+  );
+});
+
+// Lightbox
+const lightbox = document.getElementById("galleryLightbox");
+const lightboxImage = document.getElementById("lightboxImage");
+const lightboxCaption = document.getElementById("lightboxCaption");
+
+function openLightbox(index) {
+  currentPhoto = index;
+  updateLightbox();
+  lightbox.classList.add("show");
+}
+
+function updateLightbox() {
+  const img = cards[currentPhoto].querySelector("img");
+  const caption = cards[currentPhoto].querySelector("figcaption");
+
+  lightboxImage.src = img.src;
+  lightboxCaption.textContent = caption.textContent;
+}
+
+cards.forEach((card, index) => {
+  card.addEventListener("click", () => openLightbox(index));
+});
+
+document.getElementById("lightboxClose").onclick = () =>
+  lightbox.classList.remove("show");
+
+document.getElementById("lightboxNext").onclick = () => {
+  currentPhoto = (currentPhoto + 1) % cards.length;
+  updateLightbox();
+};
+
+document.getElementById("lightboxPrev").onclick = () => {
+  currentPhoto = (currentPhoto - 1 + cards.length) % cards.length;
+  updateLightbox();
+};
+
+lightbox.addEventListener("click", e => {
+  if (e.target === lightbox) {
+    lightbox.classList.remove("show");
+  }
+});
+
+document.addEventListener("keydown", e => {
+  if (!lightbox.classList.contains("show")) return;
+
+  if (e.key === "Escape") lightbox.classList.remove("show");
+  if (e.key === "ArrowRight") {
+    currentPhoto = (currentPhoto + 1) % cards.length;
+    updateLightbox();
+  }
+  if (e.key === "ArrowLeft") {
+    currentPhoto = (currentPhoto - 1 + cards.length) % cards.length;
+    updateLightbox();
+  }
+});
 function startMusic() {
   player.innerHTML = `<iframe title="TUL8TE - Wala Ash Wala Kan" src="https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&controls=1&rel=0&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
   playing = true;
